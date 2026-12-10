@@ -7,7 +7,14 @@
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useForm, useWatch } from 'react-hook-form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { taskSchema, type TaskFormData } from '../../schemas/task.schema';
 import { useEffect } from 'react';
@@ -120,19 +127,28 @@ export function TaskForm({
           {goals && (
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">Goal</label>
-              <select
-                {...register('goal_id', {
-                  setValueAs: (v) => (v === '' ? null : v),
-                })}
-                className="w-full rounded-md bg-background border border-input text-foreground px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
-              >
-                <option value="">No Goal (Standalone)</option>
-                {goals.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.title}
-                  </option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="goal_id"
+                render={({ field }) => (
+                  <Select
+                    value={field.value ?? 'none'}
+                    onValueChange={(value) => field.onChange(value === 'none' ? null : value)}
+                  >
+                    <SelectTrigger aria-label="Goal">
+                      <SelectValue placeholder="No Goal (Standalone)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">No Goal (Standalone)</SelectItem>
+                      {goals.map((g) => (
+                        <SelectItem key={g.id} value={g.id}>
+                          {g.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               {errors.goal_id && (
                 <p className="text-red-400 text-xs">
                   {errors.goal_id.message as string}
@@ -145,19 +161,28 @@ export function TaskForm({
           {goals && milestones && selectedGoalId && (
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">Milestone</label>
-              <select
-                {...register('milestone_id', {
-                  setValueAs: (v) => (v === '' ? null : v),
-                })}
-                className="w-full rounded-md bg-background border border-input text-foreground px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
-              >
-                <option value="">No Milestone (Goal level)</option>
-                {filteredMilestones.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.title}
-                  </option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="milestone_id"
+                render={({ field }) => (
+                  <Select
+                    value={field.value ?? 'none'}
+                    onValueChange={(value) => field.onChange(value === 'none' ? null : value)}
+                  >
+                    <SelectTrigger aria-label="Milestone">
+                      <SelectValue placeholder="No Milestone (Goal level)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">No Milestone (Goal level)</SelectItem>
+                      {filteredMilestones.map((m) => (
+                        <SelectItem key={m.id} value={m.id}>
+                          {m.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               {errors.milestone_id && (
                 <p className="text-red-400 text-xs">
                   {errors.milestone_id.message as string}
@@ -181,14 +206,22 @@ export function TaskForm({
           {/* Status */}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-foreground">Status</label>
-            <select
-              {...register('status')}
-              className="w-full rounded-md bg-background border border-input text-foreground px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
-            >
-              <option value="todo">To do</option>
-              <option value="doing">In progress</option>
-              <option value="done">Done</option>
-            </select>
+            <Controller
+              control={control}
+              name="status"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger aria-label="Status">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="todo">To do</SelectItem>
+                    <SelectItem value="doing">In progress</SelectItem>
+                    <SelectItem value="done">Done</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </div>
 
           {/* Due date */}
@@ -237,7 +270,7 @@ export function TaskForm({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium"
+              className="flex-1 font-medium transition hover:-translate-y-0.5 hover:opacity-90"
             >
               {isSubmitting ? 'Saving…' : 'Save Task'}
             </Button>

@@ -5,7 +5,7 @@ import type { GoalFormData } from '../../schemas/goal.schema';
 export async function getGoals(): Promise<Goal[]> {
   const { data, error } = await supabase
     .from('goals')
-    .select('*, categories:category_id(*), tasks(*)')
+    .select('*, categories:category_id(*), tasks(*), milestones(*)')
     .order('created_at', { ascending: false });
 
   if (error) throw error;
@@ -13,6 +13,7 @@ export async function getGoals(): Promise<Goal[]> {
     ...goal,
     category: goal.categories || undefined,
     tasks: goal.tasks || [],
+    milestones: goal.milestones || [],
   })) as Goal[];
 }
 

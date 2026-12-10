@@ -7,7 +7,14 @@
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useForm } from 'react-hook-form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   milestoneSchema,
@@ -37,6 +44,7 @@ export function MilestoneForm({
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<MilestoneFormData>({
     resolver: zodResolver(milestoneSchema),
@@ -87,19 +95,28 @@ export function MilestoneForm({
           {goals && (
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">Goal</label>
-              <select
-                {...register('goal_id', {
-                  setValueAs: (v) => (v === '' ? null : v),
-                })}
-                className="w-full rounded-md bg-background border border-input text-foreground px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
-              >
-                <option value="">Select a goal</option>
-                {goals.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.title}
-                  </option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="goal_id"
+                render={({ field }) => (
+                  <Select
+                    value={field.value ?? 'none'}
+                    onValueChange={(value) => field.onChange(value === 'none' ? null : value)}
+                  >
+                    <SelectTrigger aria-label="Goal">
+                      <SelectValue placeholder="Select a goal" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Select a goal</SelectItem>
+                      {goals.map((g) => (
+                        <SelectItem key={g.id} value={g.id}>
+                          {g.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               {errors.goal_id && (
                 <p className="text-red-400 text-xs">
                   {errors.goal_id.message as string}
@@ -123,14 +140,22 @@ export function MilestoneForm({
           {/* Status */}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-foreground">Status</label>
-            <select
-              {...register('status')}
-              className="w-full rounded-md bg-background border border-input text-foreground px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
-            >
-              <option value="pending">Pending</option>
-              <option value="in_progress">In progress</option>
-              <option value="done">Done</option>
-            </select>
+            <Controller
+              control={control}
+              name="status"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger aria-label="Status">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="in_progress">In progress</SelectItem>
+                    <SelectItem value="done">Done</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </div>
 
           {/* Target date */}
@@ -158,7 +183,7 @@ export function MilestoneForm({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium"
+              className="flex-1 font-medium transition hover:-translate-y-0.5 hover:opacity-90"
             >
               {isSubmitting ? 'Saving…' : 'Save Milestone'}
             </Button>

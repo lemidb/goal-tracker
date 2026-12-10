@@ -11,8 +11,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PlusIcon, TagIcon, TrashIcon, PencilIcon } from "@heroicons/react/24/outline";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { goalSchema } from "../schemas/goal.schema";
 import { formatRelativeDate, calculateGoalProgress } from "../lib/utils";
@@ -24,13 +25,13 @@ export function Goals() {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [newCatName, setNewCatName] = useState("");
-  const [newCatColor, setNewCatColor] = useState("#3b82f6");
+  const [newCatColor, setNewCatColor] = useState("#84cc16");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterPriority, setFilterPriority] = useState<string>("all");
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { register, handleSubmit, setValue, reset, formState: { errors } } = useForm<GoalFormData>({
+  const { register, handleSubmit, control, reset, formState: { errors } } = useForm<GoalFormData>({
     resolver: zodResolver(goalSchema),
     defaultValues: editingGoal || { title: "", description: "", priority: "medium", status: "active" },
   });
@@ -60,7 +61,7 @@ export function Goals() {
     try {
       await createCategory({ name: newCatName, color: newCatColor });
       setNewCatName("");
-      setNewCatColor("#3b82f6");
+      setNewCatColor("#84cc16");
       loadCategories();
       setShowCategoryDialog(false);
     } catch (err) { toast.error("Error creating category"); }
@@ -101,7 +102,7 @@ export function Goals() {
   });
 
   const priorityColors: Record<string, string> = {
-    low: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+    low: "bg-slate-500/10 text-slate-500 border-slate-500/20",
     medium: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
     high: "bg-red-500/10 text-red-500 border-red-500/20",
   };
@@ -109,19 +110,21 @@ export function Goals() {
   const statusColors: Record<string, string> = {
     active: "bg-green-500/10 text-green-500 border-green-500/20",
     paused: "bg-gray-500/10 text-gray-500 border-gray-500/20",
-    completed: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+    completed: "bg-cyan-500/10 text-cyan-700 border-cyan-500/20 dark:text-cyan-300",
     abandoned: "bg-red-500/10 text-red-500 border-red-500/20",
   };
 
   return (
-    <div className="p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex justify-between items-center">
+    <div className="relative isolate min-h-full overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-lime-500/[0.035] blur-[120px] dark:bg-lime-400/[0.05]" />
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-4xl font-bold tracking-tight text-foreground animate-fade-in">Goals</h1>
-            <p className="text-muted-foreground mt-1">Track and manage your objectives</p>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Workspace / Intentions</p>
+            <h1 className="text-3xl font-semibold tracking-[-0.045em] text-foreground sm:text-[2rem]">Goals</h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">Turn what matters into progress you can see.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
               <DialogTrigger>
                 <span className="inline-flex items-center justify-center rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted hover:text-foreground cursor-pointer">
@@ -141,7 +144,7 @@ export function Goals() {
                     <input type="color" value={newCatColor} onChange={(e) => setNewCatColor(e.target.value)} className="w-12 h-10 rounded cursor-pointer bg-transparent border-0" />
                     <Input type="text" value={newCatColor} onChange={(e) => setNewCatColor(e.target.value)} className="flex-1 uppercase" />
                   </div>
-                  <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium">Add Category</Button>
+                  <Button type="submit" className="w-full font-medium">Add Category</Button>
                 </form>
                 <div className="flex flex-wrap gap-2 mt-4 max-h-[200px] overflow-y-auto">
                   {categories.map((cat) => (
@@ -157,7 +160,7 @@ export function Goals() {
 
             <Dialog open={showGoalDialog} onOpenChange={(open) => { setShowGoalDialog(open); if (!open) { setEditingGoal(null); reset(); } }}>
               <DialogTrigger>
-                <span className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 cursor-pointer">
+                <span className="inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:opacity-90 cursor-pointer">
                   <PlusIcon className="w-4 h-4 mr-2" />New Goal
                 </span>
               </DialogTrigger>
@@ -176,11 +179,26 @@ export function Goals() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <select onChange={(e) => setValue("category_id", e.target.value || null)} className="w-full h-10 px-3 py-2 bg-background border border-input rounded-md text-sm text-foreground 
-focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
-                        <option value="">No Category</option>
-                        {categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
-                      </select>
+                      <Controller
+                        control={control}
+                        name="category_id"
+                        render={({ field }) => (
+                          <Select
+                            value={field.value ?? 'none'}
+                            onValueChange={(value) => field.onChange(value === 'none' ? null : value)}
+                          >
+                            <SelectTrigger aria-label="Category">
+                              <SelectValue placeholder="No Category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">No Category</SelectItem>
+                              {categories.map((cat) => (
+                                <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
                     </div>
                     <div>
                       <Input {...register("target_date")} type="date" />
@@ -188,53 +206,87 @@ focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <select onChange={(e) => setValue("priority", e.target.value as any)} className="w-full h-10 px-3 py-2 bg-background border border-input rounded-md text-sm text-foreground 
-focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                      </select>
+                      <Controller
+                        control={control}
+                        name="priority"
+                        render={({ field }) => (
+                          <Select value={field.value} onValueChange={field.onChange}>
+                            <SelectTrigger aria-label="Priority">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="low">Low</SelectItem>
+                              <SelectItem value="medium">Medium</SelectItem>
+                              <SelectItem value="high">High</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
                     </div>
                     <div>
-                      <select onChange={(e) => setValue("status", e.target.value as any)} className="w-full h-10 px-3 py-2 bg-background border border-input rounded-md text-sm text-foreground 
-focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
-                        <option value="active">Active</option>
-                        <option value="paused">Paused</option>
-                        <option value="completed">Completed</option>
-                        <option value="abandoned">Abandoned</option>
-                      </select>
+                      <Controller
+                        control={control}
+                        name="status"
+                        render={({ field }) => (
+                          <Select value={field.value} onValueChange={field.onChange}>
+                            <SelectTrigger aria-label="Status">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="active">Active</SelectItem>
+                              <SelectItem value="paused">Paused</SelectItem>
+                              <SelectItem value="completed">Completed</SelectItem>
+                              <SelectItem value="abandoned">Abandoned</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
                     </div>
                   </div>
-                  <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors">Save Goal</Button>
+                  <Button type="submit" className="w-full font-medium">Save Goal</Button>
                 </form>
               </DialogContent>
             </Dialog>
           </div>
         </div>
 
-        <Card className="bg-card border-border">
-          <CardContent className="pt-6">
-            <div className="flex flex-wrap gap-3">
-              <Input type="text" placeholder="Search goals..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full md:w-64" />
-              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-10 px-3 py-2 bg-background border border-input rounded-md text-sm text-foreground focus:outline-none 
-w-[140px] transition-colors">
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="paused">Paused</option>
-                <option value="completed">Completed</option>
-              </select>
-              <select value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)} className="h-10 px-3 py-2 bg-background border border-input rounded-md text-sm text-foreground 
-focus:outline-none w-[140px] transition-colors">
-                <option value="all">All Priority</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-              <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="h-10 px-3 py-2 bg-background border border-input rounded-md text-sm text-foreground 
-focus:outline-none w-[160px] transition-colors">
-                <option value="all">All Categories</option>
-                {categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
-              </select>
+        <Card className="relative rounded-2xl border border-border/70 bg-card/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/80">
+          <CardContent className="pt-5 sm:pt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Input type="text" placeholder="Search goals..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-10 w-full rounded-xl bg-background/70 sm:w-64" />
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger aria-label="Filter by status" className="sm:w-[140px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="paused">Paused</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={filterPriority} onValueChange={setFilterPriority}>
+                <SelectTrigger aria-label="Filter by priority" className="sm:w-[140px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Priority</SelectItem>
+                  <SelectItem value="low">Low</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={filterCategory} onValueChange={setFilterCategory}>
+                <SelectTrigger aria-label="Filter by category" className="sm:w-[160px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </CardContent>
         </Card>
@@ -244,23 +296,23 @@ focus:outline-none w-[160px] transition-colors">
         {loading ? (
           <div className="text-center py-12 text-muted-foreground font-medium">Loading goals...</div>
         ) : filteredGoals.length === 0 ? (
-          <div className="text-center py-20 bg-card border border-border rounded-lg">
+          <div className="rounded-2xl border border-dashed border-border bg-card/60 py-20 text-center">
             <p className="text-muted-foreground text-lg font-medium">No goals found</p>
             <p className="text-muted-foreground/60 text-sm mt-1">Create your first goal to get started!</p>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filteredGoals.map((goal) => {
               const progress = calculateGoalProgress(goal.tasks);
               return (
-                <Card key={goal.id} className="bg-card border-border hover:border-muted-foreground/30 hover:shadow-2xl transition-all duration-300 group flex flex-col justify-between">
+                <Card key={goal.id} className="group relative flex flex-col justify-between rounded-2xl border border-border/70 bg-card/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] transition-all duration-200 before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-xl dark:bg-[#111a24]/85">
                   <div className="flex-1">
                     <CardHeader className="pb-3">
                       <div className="flex justify-between items-start gap-4">
-                        <CardTitle className="text-lg font-bold tracking-tight group-hover:text-blue-400 transition-colors line-clamp-1 flex-1">
+                        <CardTitle className="text-lg font-semibold tracking-tight transition-colors group-hover:text-primary line-clamp-1 flex-1">
                           <Link to={`/goals/${goal.id}`} className="block w-full">{goal.title}</Link>
                         </CardTitle>
-                        <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                           <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-accent text-muted-foreground hover:text-accent-foreground" onClick={(e) => { e.preventDefault(); 
 setEditingGoal(goal); setShowGoalDialog(true); }}><PencilIcon className="w-4 h-4" /></Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-accent text-muted-foreground hover:text-red-400" onClick={(e) => { e.preventDefault(); handleDeleteClick(goal.id); 
@@ -282,10 +334,10 @@ border-transparent">{formatRelativeDate(goal.target_date)}</Badge>}
                     <div className="space-y-1.5 pt-2 border-t border-border">
                       <div className="flex justify-between text-xs text-muted-foreground font-semibold mb-1">
                         <span>Progress</span>
-                        <span>{progress}%</span>
+                        <span className="tabular-nums">{progress}%</span>
                       </div>
                       <div className="w-full bg-secondary rounded-full h-2 overflow-hidden">
-                        <div className="bg-gradient-to-r from-blue-600 to-indigo-500 h-2 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+                        <div className="h-2 rounded-full bg-gradient-to-r from-lime-600 to-lime-400 transition-all duration-500 dark:from-lime-400 dark:to-emerald-300" style={{ width: `${progress}%` }} />
                       </div>
                     </div>
                   </CardContent>
