@@ -32,7 +32,7 @@ import type { MilestoneFormData } from '../schemas/milestone.schema';
 import type { TaskFormData } from '../schemas/task.schema';
 
 const priorityColors: Record<string, string> = {
-  low: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
+  low: 'bg-slate-500/10 text-slate-600 border-slate-500/20 dark:text-slate-300',
   medium: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
   high: 'bg-red-500/10 text-red-500 border-red-500/20',
 };
@@ -40,7 +40,7 @@ const priorityColors: Record<string, string> = {
 const statusColors: Record<string, string> = {
   active: 'bg-green-500/10 text-green-500 border-green-500/20',
   paused: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
-  completed: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
+  completed: 'bg-lime-500/10 text-lime-700 border-lime-500/20 dark:text-lime-300',
   abandoned: 'bg-red-500/10 text-red-500 border-red-500/20',
 };
 
@@ -183,7 +183,7 @@ export function GoalDetail() {
               </div>
               <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-blue-600 rounded-full transition-all duration-500"
+                  className="h-full rounded-full bg-primary transition-all duration-500"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -201,7 +201,7 @@ export function GoalDetail() {
             <h2 className="text-lg font-semibold text-foreground">Milestones</h2>
             <Button
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-white h-8"
+              className="h-8 font-medium transition hover:-translate-y-0.5 hover:opacity-90"
               onClick={() => setShowAddMilestone(true)}
             >
               <PlusIcon className="w-4 h-4 mr-1" />

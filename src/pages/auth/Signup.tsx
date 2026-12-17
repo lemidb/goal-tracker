@@ -47,7 +47,7 @@ export function Signup() {
           </p>
           <Link
             to="/auth/login"
-            className="inline-block text-blue-400 hover:text-blue-300 text-sm font-medium transition-colors"
+            className="inline-block text-primary hover:opacity-80 text-sm font-medium transition-colors"
           >
             Return to login
           </Link>
@@ -82,7 +82,7 @@ export function Signup() {
             <input
               {...register('email')}
               type="email"
-              className="mt-1 block w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="mt-1 block w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder="you@example.com"
             />
             {errors.email && (
@@ -97,7 +97,7 @@ export function Signup() {
             <input
               {...register('password')}
               type="password"
-              className="mt-1 block w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="mt-1 block w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder="••••••••"
             />
             {errors.password && (
@@ -112,7 +112,7 @@ export function Signup() {
             <input
               {...register('confirmPassword')}
               type="password"
-              className="mt-1 block w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="mt-1 block w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder="••••••••"
             />
             {errors.confirmPassword && (
@@ -123,7 +123,7 @@ export function Signup() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full flex justify-center py-2 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition-colors"
+            className="flex w-full justify-center rounded-lg border border-transparent bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50"
           >
             {isSubmitting ? 'Creating account...' : 'Sign up'}
           </button>
@@ -153,7 +153,7 @@ export function Signup() {
 
           <p className="text-center text-sm text-gray-400">
             Already have an account?{' '}
-            <Link to="/auth/login" className="text-blue-400 hover:text-blue-300 transition-colors">
+            <Link to="/auth/login" className="text-primary transition-colors hover:opacity-80">
               Sign in
             </Link>
           </p>

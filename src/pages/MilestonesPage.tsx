@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FlagIcon, PencilIcon, TrashIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { formatRelativeDate } from '../lib/utils';
 import { MilestoneForm } from '../components/milestones/MilestoneForm';
@@ -19,7 +20,7 @@ type MilestoneWithGoal = Milestone & { goal?: { id: string; title: string } };
 const statusConfig = {
   pending: 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20',
   in_progress: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
-  done: 'bg-green-500/10 text-green-500 border-green-500/20',
+  done: 'bg-lime-500/10 text-lime-700 border-lime-500/20 dark:text-lime-300',
 } as const;
 
 const statusLabel = {
@@ -112,19 +113,23 @@ export function MilestonesPage() {
   const filtered = filterStatus === 'all'
     ? milestones
     : milestones.filter((m) => m.status === filterStatus);
+  const completedCount = milestones.filter((milestone) => milestone.status === 'done').length;
+  const inProgressCount = milestones.filter((milestone) => milestone.status === 'in_progress').length;
 
   return (
-    <div className="p-6">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="relative isolate min-h-full overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-lime-500/[0.035] blur-[120px] dark:bg-lime-400/[0.05]" />
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8">
         {/* Header */}
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-4xl font-bold tracking-tight text-foreground">Milestones</h1>
-            <p className="text-muted-foreground mt-1">All milestones across your goals</p>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Workspace / Checkpoints</p>
+            <h1 className="text-3xl font-semibold tracking-[-0.045em] text-foreground sm:text-[2rem]">Milestones</h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">Break larger goals into meaningful checkpoints.</p>
           </div>
           <Button
             onClick={() => setShowAddForm(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium flex items-center gap-1.5"
+            className="flex min-h-10 items-center gap-2 font-semibold shadow-sm transition hover:-translate-y-0.5"
           >
             <PlusIcon className="w-5 h-5" />
             Add Milestone
@@ -132,28 +137,44 @@ export function MilestonesPage() {
         </div>
 
         {/* Filter */}
-        <Card className="bg-card border-border">
-          <CardContent className="pt-6">
-            <div className="flex flex-wrap gap-3">
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="h-10 px-3 py-2 bg-background border border-input rounded-md text-sm text-foreground focus:outline-none w-[160px]"
-              >
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="in_progress">In Progress</option>
-                <option value="done">Done</option>
-              </select>
-              <span className="flex items-center text-sm text-muted-foreground">
-                {filtered.length} milestone{filtered.length !== 1 ? 's' : ''}
+        <Card className="relative rounded-2xl border border-border/70 bg-card/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/80">
+          <CardContent className="pt-5 sm:pt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger aria-label="Filter by status" className="sm:w-[180px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="in_progress">In Progress</SelectItem>
+                  <SelectItem value="done">Done</SelectItem>
+                </SelectContent>
+              </Select>
+              <span className="flex min-h-10 items-center text-sm tabular-nums text-muted-foreground">
+                Showing {filtered.length} of {milestones.length} milestones
               </span>
             </div>
           </CardContent>
         </Card>
 
+        <section aria-label="Milestone summary" className="grid grid-cols-3 gap-3">
+          {[
+            { label: 'Total', value: milestones.length, tone: 'text-foreground' },
+            { label: 'In progress', value: inProgressCount, tone: 'text-amber-600 dark:text-amber-300' },
+            { label: 'Completed', value: completedCount, tone: 'text-lime-700 dark:text-lime-300' },
+          ].map((metric) => (
+            <Card key={metric.label} className="relative rounded-2xl border border-border/70 bg-card/75 p-4 shadow-sm before:absolute before:inset-x-4 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/75 sm:p-5">
+              <p className="text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+                <span className={metric.tone}>{metric.value}</span>
+              </p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{metric.label}</p>
+            </Card>
+          ))}
+        </section>
+
         {error && (
-          <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg text-sm">
+          <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/[0.07] px-4 py-3 text-sm text-red-700 dark:text-red-300">
             {error}
           </div>
         )}
@@ -161,11 +182,11 @@ export function MilestonesPage() {
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4].map((n) => (
-              <Skeleton key={n} className="h-16 bg-muted rounded-lg" />
+              <Skeleton key={n} className="h-20 rounded-2xl bg-muted/60" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20 bg-card border border-border rounded-lg">
+          <div className="rounded-2xl border border-dashed border-border bg-card/60 py-20 text-center">
             <FlagIcon className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-muted-foreground text-lg font-medium">No milestones found</p>
             <p className="text-muted-foreground/60 text-sm mt-1">
@@ -177,10 +198,10 @@ export function MilestonesPage() {
             {filtered.map((milestone) => (
               <Card
                 key={milestone.id}
-                className="bg-card border-border hover:border-muted-foreground/30 transition-all group"
+                className="group relative rounded-2xl border border-border/70 bg-card/80 shadow-[0_8px_28px_rgba(15,23,42,0.04)] transition-all before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent hover:border-primary/25 hover:shadow-lg dark:bg-[#111a24]/85"
               >
                 <CardHeader className="py-3 px-4">
-                  <div className="flex items-center gap-3 flex-wrap">
+                  <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                     <FlagIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                     <CardTitle className="text-base font-semibold flex-1">
                       {milestone.title}
@@ -203,13 +224,13 @@ export function MilestonesPage() {
                       {milestone.goal && (
                         <Link
                           to={`/goals/${milestone.goal.id}`}
-                          className="text-xs text-blue-500 hover:text-blue-400 hover:underline"
+                          className="rounded text-xs font-medium text-lime-700 hover:text-lime-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-lime-300 dark:hover:text-lime-200"
                         >
                           {milestone.goal.title}
                         </Link>
                       )}
                       {/* Action buttons (only visible on hover) */}
-                      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity ml-2">
+                      <div className="ml-0 flex items-center gap-0.5 opacity-100 transition-opacity sm:ml-2 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                         <Button
                           variant="ghost"
                           size="icon"

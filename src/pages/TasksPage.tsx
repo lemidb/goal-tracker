@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CheckCircleIcon, ClockIcon, PencilIcon, TrashIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { CheckCircleIcon as CheckCircleSolid } from '@heroicons/react/24/solid';
 import { formatRelativeDate } from '../lib/utils';
@@ -124,7 +125,7 @@ export function TasksPage() {
     : tasks.filter((t) => t.status === filterStatus);
 
   const statusIcon = (status: Task['status']) => {
-    if (status === 'done') return <CheckCircleSolid className="w-4 h-4 text-green-500" />;
+    if (status === 'done') return <CheckCircleSolid className="w-4 h-4 text-lime-600 dark:text-lime-300" />;
     if (status === 'doing') return <ClockIcon className="w-4 h-4 text-yellow-500" />;
     return <CheckCircleIcon className="w-4 h-4 text-muted-foreground/50" />;
   };
@@ -140,17 +141,19 @@ export function TasksPage() {
   const todo = tasks.filter((t) => t.status === 'todo').length;
 
   return (
-    <div className="p-6">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="relative isolate min-h-full overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-lime-500/[0.035] blur-[120px] dark:bg-lime-400/[0.05]" />
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8">
         {/* Header */}
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-4xl font-bold tracking-tight text-foreground">Tasks</h1>
-            <p className="text-muted-foreground mt-1">All tasks across your goals</p>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Workspace / Execution</p>
+            <h1 className="text-3xl font-semibold tracking-[-0.045em] text-foreground sm:text-[2rem]">Tasks</h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">Keep the next small, meaningful step in sight.</p>
           </div>
           <Button
             onClick={() => setShowAddForm(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium flex items-center gap-1.5"
+            className="flex min-h-10 items-center gap-2 font-semibold shadow-sm transition hover:-translate-y-0.5"
           >
             <PlusIcon className="w-5 h-5" />
             Add Task
@@ -159,51 +162,52 @@ export function TasksPage() {
 
         {/* Summary cards */}
         {!loading && tasks.length > 0 && (
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
             <Card className="bg-card border-border">
-              <CardContent className="pt-4 pb-4 text-center">
-                <p className="text-2xl font-bold text-muted-foreground">{todo}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">To Do</p>
+              <CardContent className="px-2 pt-4 pb-4 text-center sm:px-4">
+                <p className="text-2xl font-semibold tabular-nums text-muted-foreground">{todo}</p>
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-xs">To Do</p>
               </CardContent>
             </Card>
-            <Card className="bg-card border-border">
-              <CardContent className="pt-4 pb-4 text-center">
-                <p className="text-2xl font-bold text-yellow-500">{inProgress}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">In Progress</p>
+            <Card className="relative border border-border/70 bg-card/80 shadow-sm before:absolute before:inset-x-4 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/80">
+              <CardContent className="px-2 pt-4 pb-4 text-center sm:px-4">
+                <p className="text-2xl font-semibold tabular-nums text-amber-600 dark:text-amber-300">{inProgress}</p>
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-xs">In Progress</p>
               </CardContent>
             </Card>
-            <Card className="bg-card border-border">
-              <CardContent className="pt-4 pb-4 text-center">
-                <p className="text-2xl font-bold text-green-500">{done}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Done</p>
+            <Card className="relative border border-border/70 bg-card/80 shadow-sm before:absolute before:inset-x-4 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/80">
+              <CardContent className="px-2 pt-4 pb-4 text-center sm:px-4">
+                <p className="text-2xl font-semibold tabular-nums text-lime-700 dark:text-lime-300">{done}</p>
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-xs">Done</p>
               </CardContent>
             </Card>
           </div>
         )}
 
         {/* Filter */}
-        <Card className="bg-card border-border">
-          <CardContent className="pt-6">
-            <div className="flex flex-wrap gap-3">
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="h-10 px-3 py-2 bg-background border border-input rounded-md text-sm text-foreground focus:outline-none w-[160px]"
-              >
-                <option value="all">All Status</option>
-                <option value="todo">To Do</option>
-                <option value="doing">In Progress</option>
-                <option value="done">Done</option>
-              </select>
-              <span className="flex items-center text-sm text-muted-foreground">
-                {filtered.length} task{filtered.length !== 1 ? 's' : ''}
+        <Card className="relative rounded-2xl border border-border/70 bg-card/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/80">
+          <CardContent className="pt-5 sm:pt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger aria-label="Filter by status" className="sm:w-[180px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="todo">To Do</SelectItem>
+                  <SelectItem value="doing">In Progress</SelectItem>
+                  <SelectItem value="done">Done</SelectItem>
+                </SelectContent>
+              </Select>
+              <span className="flex min-h-10 items-center text-sm tabular-nums text-muted-foreground">
+                Showing {filtered.length} of {tasks.length} tasks
               </span>
             </div>
           </CardContent>
         </Card>
 
         {error && (
-          <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg text-sm">
+          <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/[0.07] px-4 py-3 text-sm text-red-700 dark:text-red-300">
             {error}
           </div>
         )}
@@ -215,7 +219,7 @@ export function TasksPage() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20 bg-card border border-border rounded-lg">
+          <div className="rounded-2xl border border-dashed border-border bg-card/60 py-20 text-center">
             <CheckCircleIcon className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-muted-foreground text-lg font-medium">No tasks found</p>
             <p className="text-muted-foreground/60 text-sm mt-1">
@@ -223,26 +227,26 @@ export function TasksPage() {
             </p>
           </div>
         ) : (
-          <Card className="bg-card border-border">
-            <CardContent className="pt-4 pb-2 px-3">
+          <Card className="relative rounded-2xl border border-border/70 bg-card/80 shadow-[0_8px_28px_rgba(15,23,42,0.05)] before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/85">
+            <CardContent className="px-3 pt-4 pb-2 sm:px-4">
               <div className="space-y-0.5">
                 {filtered.map((task) => (
                   <div
                     key={task.id}
-                    className="flex items-center gap-3 py-1.5 px-1 rounded-md hover:bg-accent/40 transition-colors group"
+                    className="group flex flex-wrap items-center gap-2.5 rounded-xl border-b border-border/50 px-1 py-3 transition-colors last:border-b-0 hover:bg-accent/35 sm:flex-nowrap sm:gap-3 sm:px-2"
                   >
                     <button
                       type="button"
                       onClick={() => cycleStatus(task)}
-                      className="cursor-pointer hover:scale-105 transition-transform"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition hover:scale-105 hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                       aria-label={`Cycle status (current: ${task.status})`}
                     >
                       {statusIcon(task.status)}
                     </button>
-                    <span className={`flex-1 text-sm ${statusClass(task.status)}`}>
+                    <span className={`min-w-[calc(100%-3rem)] flex-1 text-sm leading-5 sm:min-w-0 ${statusClass(task.status)}`}>
                       {task.title}
                     </span>
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                    <div className="ml-10 flex min-w-0 flex-1 flex-wrap items-center gap-1.5 sm:ml-0 sm:flex-initial sm:flex-nowrap">
                       {task.due_date && (
                         <Badge
                           variant="outline"
@@ -262,13 +266,13 @@ export function TasksPage() {
                       {task.goal && (
                         <Link
                           to={`/goals/${task.goal.id}`}
-                          className="text-xs text-blue-500 hover:text-blue-400 hover:underline hidden group-hover:block"
+                          className="max-w-36 truncate rounded text-xs text-lime-700 hover:text-lime-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-lime-300 dark:hover:text-lime-200"
                         >
                           {task.goal.title}
                         </Link>
                       )}
                       {/* Action buttons (only visible on hover) */}
-                      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                         <Button
                           variant="ghost"
                           size="icon"

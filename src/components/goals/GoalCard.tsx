@@ -11,7 +11,7 @@ export function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
   const progress = calculateGoalProgress(goal.tasks);
 
   const priorityColors = {
-    low: 'bg-blue-500',
+    low: 'bg-slate-500',
     medium: 'bg-yellow-500',
     high: 'bg-red-500',
   };
@@ -19,23 +19,23 @@ export function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
   const statusColors = {
     active: 'bg-green-600',
     paused: 'bg-gray-600',
-    completed: 'bg-blue-600',
+    completed: 'bg-cyan-600',
     abandoned: 'bg-red-900',
   };
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-6 hover:border-gray-700 transition-colors">
+    <div className="rounded-2xl border border-border/70 bg-card p-6 text-card-foreground shadow-sm transition hover:border-primary/25 hover:shadow-lg">
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1">
-          <h3 className="text-lg font-semibold text-white mb-1">{goal.title}</h3>
+          <h3 className="mb-1 text-lg font-semibold text-foreground">{goal.title}</h3>
           {goal.description && (
-            <p className="text-sm text-gray-400 line-clamp-2">{goal.description}</p>
+            <p className="line-clamp-2 text-sm text-muted-foreground">{goal.description}</p>
           )}
         </div>
         <div className="flex gap-2 ml-4">
           <button
             onClick={() => onEdit(goal)}
-            className="text-blue-400 hover:text-blue-300 text-sm"
+            className="text-sm text-primary hover:opacity-80"
           >
             Edit
           </button>
@@ -64,20 +64,20 @@ export function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
           </span>
         )}
         {goal.target_date && (
-          <span className="px-2 py-1 rounded text-xs font-medium bg-gray-800 text-gray-300">
+          <span className="rounded border border-border bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">
             {formatRelativeDate(goal.target_date)}
           </span>
         )}
       </div>
 
       <div className="space-y-2">
-        <div className="flex justify-between text-xs text-gray-400">
+        <div className="flex justify-between text-xs text-muted-foreground">
           <span>Progress</span>
-          <span>{progress}%</span>
+          <span className="tabular-nums">{progress}%</span>
         </div>
-        <div className="w-full bg-gray-800 rounded-full h-2">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
           <div
-            className="bg-blue-600 h-2 rounded-full transition-all"
+            className="h-2 rounded-full bg-primary transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>

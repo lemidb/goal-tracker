@@ -81,17 +81,17 @@ export function CheckIn() {
 
   if (goalsLoading) {
     return (
-      <div className="p-6 max-w-5xl mx-auto space-y-6">
-        <Skeleton className="h-8 w-48 bg-muted" />
-        <Skeleton className="h-32 bg-muted rounded-lg" />
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <Skeleton className="h-9 w-48 rounded-xl bg-muted/60" />
+        <Skeleton className="h-32 rounded-2xl bg-muted/60" />
       </div>
     );
   }
 
   if (activeGoals.length === 0) {
     return (
-      <div className="p-6 max-w-5xl mx-auto">
-        <Card className="p-8 text-center space-y-3">
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <Card className="relative space-y-3 rounded-2xl border border-dashed border-border bg-card/70 p-8 text-center before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent">
           <CheckCircleIcon className="w-12 h-12 text-muted-foreground/40 mx-auto" />
           <h2 className="text-lg font-semibold">No Active Goals</h2>
           <p className="text-sm text-muted-foreground">
@@ -103,14 +103,17 @@ export function CheckIn() {
   }
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="relative isolate min-h-full overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-lime-500/[0.035] blur-[120px] dark:bg-lime-400/[0.05]" />
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.8fr)]">
         {/* Left Column - Check-In Form */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="flex items-center justify-between">
+        <div className="space-y-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <h1 className="text-2xl font-bold">Daily Check-In</h1>
-              <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Workspace / Reflection</p>
+              <h1 className="text-3xl font-semibold tracking-[-0.045em] text-foreground sm:text-[2rem]">Daily Check-In</h1>
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
                 <CalendarIcon className="w-4 h-4" />
                 {new Date(today).toLocaleDateString('en-US', {
                   weekday: 'long',
@@ -123,18 +126,19 @@ export function CheckIn() {
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {/* Goal Picker */}
-            <Card className="p-5">
-              <label className="text-sm font-semibold mb-3 block">Select Goal</label>
-              <div className="flex flex-wrap gap-2">
+            <Card className="relative rounded-2xl border border-border/70 bg-card/80 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/85 sm:p-6">
+              <p id="goal-picker-label" className="mb-3 text-sm font-semibold">Select Goal</p>
+              <div role="group" aria-labelledby="goal-picker-label" className="flex flex-wrap gap-2">
                 {activeGoals.map((goal) => (
                   <button
                     key={goal.id}
                     type="button"
+                    aria-pressed={selectedGoalId === goal.id}
                     onClick={() => setSelectedGoalId(goal.id)}
                     className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-all border ${
                       selectedGoalId === goal.id
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-card text-foreground border-border hover:border-blue-400 hover:bg-accent'
+                        ? 'bg-primary text-primary-foreground border-primary shadow-[0_4px_14px_rgba(132,204,22,0.16)]'
+                        : 'bg-background/60 text-foreground border-border/70 hover:border-primary/40 hover:bg-accent'
                     }`}
                   >
                     {goal.title}
@@ -146,14 +150,16 @@ export function CheckIn() {
             {/* Mood & Confidence Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Mood */}
-              <Card className="p-5">
-                <label className="text-sm font-semibold mb-1 block">How are you feeling?</label>
+              <Card className="relative rounded-2xl border border-border/70 bg-card/80 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/85 sm:p-6">
+                <p id="mood-label" className="mb-1 text-sm font-semibold">How are you feeling?</p>
                 <p className="text-xs text-muted-foreground mb-3">{moodLabels[moodRating - 1]}</p>
-                <div className="flex justify-between gap-2">
+                <div role="group" aria-labelledby="mood-label" className="flex justify-between gap-2">
                   {moodEmojis.map((emoji, idx) => (
                     <button
                       key={idx}
                       type="button"
+                      aria-label={moodLabels[idx]}
+                      aria-pressed={moodRating === idx + 1}
                       onClick={() => setMoodRating(idx + 1)}
                       className={`text-4xl transition-all hover:scale-110 ${
                         moodRating === idx + 1 ? 'scale-125 drop-shadow-lg' : 'opacity-30 grayscale'
@@ -167,14 +173,16 @@ export function CheckIn() {
               </Card>
 
               {/* Confidence */}
-              <Card className="p-5">
-                <label className="text-sm font-semibold mb-1 block">How confident are you?</label>
+              <Card className="relative rounded-2xl border border-border/70 bg-card/80 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/85 sm:p-6">
+                <p id="confidence-label" className="mb-1 text-sm font-semibold">How confident are you?</p>
                 <p className="text-xs text-muted-foreground mb-3">{confidenceLabels[confidenceRating - 1]}</p>
-                <div className="flex justify-between gap-2">
+                <div role="group" aria-labelledby="confidence-label" className="flex justify-between gap-2">
                   {confidenceEmojis.map((emoji, idx) => (
                     <button
                       key={idx}
                       type="button"
+                      aria-label={confidenceLabels[idx]}
+                      aria-pressed={confidenceRating === idx + 1}
                       onClick={() => setConfidenceRating(idx + 1)}
                       className={`text-4xl transition-all hover:scale-110 ${
                         confidenceRating === idx + 1 ? 'scale-125 drop-shadow-lg' : 'opacity-30 grayscale'
@@ -190,15 +198,16 @@ export function CheckIn() {
 
             {/* Tasks */}
             {selectedGoalId && (
-              <Card className="p-5">
-                <label className="text-sm font-semibold mb-3 block flex items-center justify-between">
+              <Card className="relative rounded-2xl border border-border/70 bg-card/80 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/85 sm:p-6">
+                <div role="group" aria-label="Tasks completed today">
+                <p className="mb-3 flex items-center justify-between text-sm font-semibold">
                   <span>Tasks completed today</span>
                   {selectedTasks.size > 0 && (
                     <Badge variant="secondary" className="ml-2">
                       {selectedTasks.size} selected
                     </Badge>
                   )}
-                </label>
+                </p>
                 {tasksLoading ? (
                   <div className="space-y-2">
                     {[1, 2].map((n) => (
@@ -216,29 +225,31 @@ export function CheckIn() {
                           key={task.id}
                           className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors border ${
                             selectedTasks.has(task.id)
-                              ? 'bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800'
-                              : 'bg-card border-border hover:bg-accent'
+                              ? 'bg-lime-500/[0.08] border-lime-600/30 dark:bg-lime-300/[0.08] dark:border-lime-300/25'
+                              : 'bg-background/50 border-border/70 hover:bg-accent'
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={selectedTasks.has(task.id)}
                             onChange={() => toggleTask(task.id)}
-                            className="w-5 h-5 rounded"
+                            className="h-5 w-5 rounded accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                           />
                           <span className="text-sm flex-1">{task.title}</span>
                         </label>
                       ))}
                   </div>
                 )}
+                </div>
               </Card>
             )}
 
             {/* Note */}
-            <Card className="p-5">
-              <label className="text-sm font-semibold mb-3 block">Note (optional)</label>
+            <Card className="relative rounded-2xl border border-border/70 bg-card/80 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/85 sm:p-6">
+              <label htmlFor="checkin-note" className="mb-3 block text-sm font-semibold">Note (optional)</label>
               <Textarea
                 {...register('note')}
+                id="checkin-note"
                 placeholder="What did you accomplish? Any blockers or insights?"
                 className="min-h-[100px] resize-none"
               />
@@ -247,7 +258,7 @@ export function CheckIn() {
             <Button
               type="submit"
               disabled={submitting || !selectedGoalId}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 text-base font-medium"
+              className="h-12 w-full text-base font-semibold shadow-sm transition hover:-translate-y-0.5"
             >
               {submitting ? 'Saving...' : '✓ Save Check-In'}
             </Button>
@@ -255,7 +266,7 @@ export function CheckIn() {
         </div>
 
         {/* Right Column - Recent Check-Ins */}
-        <div className="space-y-4">
+        <div className="space-y-4 xl:sticky xl:top-20">
           <div className="flex items-center gap-2">
             <ClockIcon className="w-5 h-5 text-muted-foreground" />
             <h2 className="text-lg font-semibold">Recent Check-Ins</h2>
@@ -268,7 +279,7 @@ export function CheckIn() {
               ))}
             </div>
           ) : checkIns.length === 0 ? (
-            <Card className="p-6 text-center">
+            <Card className="relative rounded-2xl border border-dashed border-border bg-card/70 p-6 text-center before:absolute before:inset-x-6 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent">
               <CheckCircleIcon className="w-10 h-10 text-muted-foreground/30 mx-auto mb-2" />
               <p className="text-sm text-muted-foreground">
                 No check-ins yet. Complete your first one!
@@ -282,7 +293,7 @@ export function CheckIn() {
                 const isToday = checkIn.date === today;
 
                 return (
-                  <Card key={checkIn.id} className={`p-4 ${isToday ? 'ring-2 ring-blue-500' : ''}`}>
+                  <Card key={checkIn.id} className={`relative rounded-2xl border border-border/70 bg-card/80 p-4 shadow-sm before:absolute before:inset-x-4 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent dark:bg-[#111a24]/85 ${isToday ? 'ring-1 ring-primary/60' : ''}`}>
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
@@ -312,7 +323,7 @@ export function CheckIn() {
                           {confidenceEmojis[checkIn.confidence_rating - 1]}
                         </span>
                       </div>
-                    </div>
+                      </div>
                     {checkIn.note && (
                       <>
                         <Separator className="my-2" />
@@ -328,6 +339,7 @@ export function CheckIn() {
           )}
         </div>
       </div>
+        </div>
     </div>
   );
 }
